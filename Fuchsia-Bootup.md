@@ -11,10 +11,65 @@ After Kernel is booted up, user space is kickstarted with bootsvc as being the f
 1. Filesystem service with bootfs which is /boot partition
 2. Loader service started from bootfs
 
-And after these services, it starts one program based on provided in kernel command line file. Kernel command-line file is placed at the root of the file system with name cmdline i.e. `/cmdline`.
+And after these services, it next executable is started based on provided in kernel command line file. Kernel command-line file is placed at the root of the file system with name cmdline i.e. `/cmdline`.
 
 A typical cmdline file looks like:  
 `bootserver zircon.bin bootfs.bin -- gfxconsole.font=18x32 gfxconsole.early=false`  
 
-Here, since `bootsvc.next` is not provided default will be` /bin/devmgr`.
+Here, since `bootsvc.next` is not provided default will be` /bin/devmgr`. We will see bootsvc.next in later sections. This is handle as:
 
+  if (bootsvc_next == nullptr) {
+    bootsvc_next =
+        "bin/component_manager,"
+        "fuchsia-boot:///#meta/root.cm,"
+        "--use-builtin-process-launcher";
+  }
+
+
+In typical there will be partitions like:  
+/boot  
+/svc  
+
+### bootsvc jobs  
+1. Sets up bootfs service  
+2. Process ZBI boot image  
+3. Load boot arguments from /config/devmgr into VMO  
+4. Take root resource  
+5. Setup svcfs service  
+6. Consume certain VMO types from the startup handle table  
+7. Creating the loader service  
+8. Launch next process from bootsvc.next  
+
+### bootsvc.next sequence: 
+After bootsvc has done its job, next services is started by bootsvc.next. This is executed as part of thread as next process execution may request to loader service running in async loop. 
+bootsvc.next program is provided by kernel command line, which actually comes from `/bootcmd`. If this option is not provided in bootcmd file then default is handled by bootsvc as:  
+This is handle as:  
+`  if (bootsvc_next == nullptr) {`
+    `bootsvc_next =`
+        `"bin/component_manager,"`
+        `"fuchsia-boot:///#meta/root.cm,"`
+        `"--use-builtin-process-launcher";`
+  `}`  
+
+It is worth to check std::thread API to understand how this next process thread is started:  
+`  std::thread(LaunchNextProcess, bootfs_svc, svcfs_svc, loader_svc, std::cref(log)).detach();`
+Which is a last job in the bootsvc loop to run. Bootsvc.next uses fuchsia.io.Node service channel.
+
+### Program Loader
+TODO
+
+## Other system core services
+
+### devmgr
+TODO
+
+### netsvc
+TODO
+### svchost
+TODO
+### miscsvc
+TODO
+### pwrbtn-monitor
+TODO
+### virtcon
+TODO
