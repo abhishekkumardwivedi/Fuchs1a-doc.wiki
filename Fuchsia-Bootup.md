@@ -7,7 +7,9 @@ devmgr reads configuration form /boot/config/devmgr which could be overridded by
 
 ## Userspace bootup
 
-After Kernel is booted up, user space is kickstarted with bootsvc as being the first program to come up. Bootsvc then brings up many system core services:
+After the kernel is booted up, userspace bootup doesn't start immediately but via userboot. Userboot is a program embedded along with the kernel image, but it is not part of the kernel. Address of userboot is known to the kernel by the offset as part of kernel image. Userboot runs in userspace and talks to kernel by system calls. The job of userboot is to parse rootfs meta information, to decompress rootfs image. This is primary rootfs, a ramdisk image. Once primary rootfs is decompressed it contains all the needed executables, libs and data for userspace to run.
+
+After Kernel is booted up and user space is kickstarted by userboot, further jump to userspace is done  with bootsvc as being the first program to come up. So, in the view of userspace, bootsvc is the first user space program (it doesn't know about userboot). Bootsvc then brings up many system core services:
 1. Filesystem service with bootfs which is /boot partition
 2. Loader service started from bootfs
 
