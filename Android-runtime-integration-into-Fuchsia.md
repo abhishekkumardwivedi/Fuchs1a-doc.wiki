@@ -1,0 +1,1 @@
+Fuchsia OS will eventually have Android runtime to support android application eco-system to work in Fuchsia as well seamlessly.
