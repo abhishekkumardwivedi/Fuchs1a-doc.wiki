@@ -8,3 +8,6 @@ executable("foo") {
   }
 }
 ```
+
+## GN metabuild system  
+## Ninja build system  
